@@ -1,12 +1,8 @@
-> **Play it with Asciiverse.** With [av](https://asciiverse.sh), the Asciiverse
-> client:
->
-> ```
-> av install dopewars
-> av play dopewars
-> ```
->
-> The original README follows.
+<p align="center"><a href="https://asciiverse.sh"><img src="https://asciiverse.sh/img/logo.png" alt="Asciiverse: where text comes alive" width="396"></a></p>
+
+> Part of [Asciiverse](https://asciiverse.sh), a free collection of over 400 terminal games and programs, old and new, installed and launched by one small client, [av](https://asciiverse.sh/get-av.html). To play this one: `av install dopewars`
+
+The original README follows.
 
 [![Build Status](https://github.com/benmwebb/dopewars/actions/workflows/build.yml/badge.svg?branch=develop)](https://github.com/benmwebb/dopewars/actions/workflows/build.yml)
 [![codecov](https://codecov.io/gh/benmwebb/dopewars/branch/develop/graph/badge.svg?token=aJLEmwDam5)](https://codecov.io/gh/benmwebb/dopewars)
