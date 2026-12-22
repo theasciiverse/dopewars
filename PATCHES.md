@@ -18,7 +18,7 @@ with `dopewars.exe`: upstream's own Windows edition
 (`configure --enable-nativewin32`), built in MSYS2 with clang by
 `asciiverse/build-windows.sh`, with GLib and curl linked statically. It
 draws with upstream's console curses (`src/cursesport`), keeps its high
-scores in `%APPDATA%` as upstream's Windows code does, and uses Winsock
+scores in `%LOCALAPPDATA%\dopewars` as upstream's Windows code does, and uses Winsock
 for network play and the metaserver.
 
 - It is linked as a console program (`-mconsole` after upstream's
