@@ -10,6 +10,12 @@ unchanged, everything ours is packaging.
   v1.7.0-av.2 Windows (x64 and ARM64). No GUI client, sound plugins or
   translations.
 - README.md: how to play it with av, at the top.
+- The macOS archives of v1.7.0-av.2 are v1.7.0-av.1's, carried over
+  unchanged (the workflow's `macos-carry` job; the `macos` job is off):
+  GitHub's Mac runners were oversubscribed and kept cancelling the Apple
+  silicon build, and nothing the Mac build compiles changed since av.1.
+  The Mac job now installs meson and ninja from PyPI (Homebrew's failed
+  to install on the Intel runner); with that, the Intel build passed.
 
 ## Windows (since v1.7.0-av.2)
 
