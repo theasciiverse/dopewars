@@ -16,8 +16,10 @@
 # macOS links the system curl and ncurses, and a GLib built here as a
 # static library, since Homebrew's is a dylib tied to the runner's macOS.
 #
-# No Windows build: upstream's Windows edition is its native GUI client,
-# and the curses client is not built for Windows.
+# Windows x64 and ARM64 (<id>-<target>.zip): upstream's Windows edition
+# with its console curses client, built in MSYS2 with clang as a console
+# program, GLib and curl linked statically (asciiverse/build-windows.sh,
+# PATCHES.md).
 
 name: asciiverse-release
 
@@ -138,8 +140,57 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-gnu, runner: windows-2025, sys: UCRT64, pkg: mingw-w64-ucrt-x86_64 }
+          - { target: aarch64-pc-windows-gnu, runner: windows-11-arm, sys: CLANGARM64, pkg: mingw-w64-clang-aarch64 }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      # keep LF: patches and shell scripts break on CRLF
+      - run: git config --global core.autocrlf false
+        shell: pwsh
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.sys }}
+          update: false
+          install: git make patch zip autoconf automake libtool ${{ matrix.pkg }}-clang ${{ matrix.pkg }}-glib2 ${{ matrix.pkg }}-curl-winssl ${{ matrix.pkg }}-pkgconf
+
+      - name: Build
+        env:
+          CC: clang
+          CXX: clang++
+          TARGET: ${{ matrix.target }}
+        run: |
+          sh asciiverse/build-windows.sh
+
+      - name: Package for av
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p stage dist
+          cp src/dopewars.exe README.md COPYING LICENCE stage/
+          (cd stage && zip -qr "../dist/$ID-$TARGET.zip" .)
+          for f in $(find stage -name '*.exe'); do echo "$f:"; objdump -p "$f" | sed -n 's/^[[:space:]]*DLL Name: /  /p'; done
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
   release:
-    needs: [linux, macos]
+    needs: [linux, macos, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
