@@ -101,7 +101,12 @@ jobs:
           ref: ${{ env.TAG }}
 
       - name: Tools
-        run: brew install meson ninja pkgconf autoconf automake libtool gettext
+        # meson and ninja from PyPI: on the Intel runner Homebrew's meson
+        # needs a Python it has to compile, whose link step fails there
+        run: |
+          brew install pkgconf autoconf automake libtool gettext
+          python3 -m pip install --break-system-packages meson ninja
+          echo "$(python3 -c 'import sysconfig; print(sysconfig.get_path("scripts"))')" >> "$GITHUB_PATH"
 
       - name: Static GLib
         run: |
